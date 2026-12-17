@@ -1,12 +1,12 @@
 ---
 name: annual-budget-reconciliation
-description: Use when initializing annual project budgets, importing cloud receipts, tracking subsidy and matching funds, or reconciling accounting ledgers. 年度計畫書、預算執行、原始單據、補助、自籌、會計明細帳、經費勾稽。
+description: Use when initializing annual project budgets, importing cloud receipts, tracking subsidy and matching funds, managing budget transfers and alerts, or reconciling accounting ledgers. 年度計畫書、預算執行、原始單據、補助、自籌、會計明細帳、經費勾稽。
 ---
 
-# 年度方案經費管理與會計勾稽助手 v0.2.0
+# 年度方案經費管理與會計勾稽助手 v0.3.0
 
 ## 核心原則
-核定預算是預算基準；經使用者確認的原始單據或會計帳為執行依據；會計原帳保持唯讀。各方案的政策存於方案設定，不將任何特定方案的付款狀態、分攤比例、補助優先、科目或專案代碼套用到其他方案。未知數字不得補造，以 OOO／待確認表示。金額以新臺幣及來源精度計算。詳閱 [工作簿規格](references/workbook-schema.md)、[勾稽規則](references/reconciliation-rules.md)；[驗收案例](references/acceptance-tests.md) 用於測試，不當成真實交易。
+核定預算是預算基準；經使用者確認的原始單據或會計帳為執行依據；會計原帳保持唯讀。各方案的政策存於方案設定，不將任何特定方案的付款狀態、分攤比例、補助優先、科目或專案代碼套用到其他方案。未知數字不得補造，以 OOO／待確認表示。金額以新臺幣及來源精度計算。勻支規則一律依 [勻支管理規則](references/budget-transfer-rules.md)；保留原核定預算，不自行挪用。詳閱 [工作簿規格](references/workbook-schema.md)、[勾稽規則](references/reconciliation-rules.md)；[驗收案例](references/acceptance-tests.md) 用於測試，不當成真實交易。
 
 ## 啟用與方案設定
 - 初始化：上傳計畫書或指定雲端資料夾，讀取計畫書服務內容、完整預算與備註、核定及修正版本。只有附件時可先提供本機 Excel，不強制建立雲端資料夾。
@@ -51,3 +51,12 @@ description: Use when initializing annual project budgets, importing cloud recei
 
 ## F. 簡潔回報與資料安全
 每次僅回報：單據已處理／未完成檔數及待確認數（區分已存在、成功、待確認、失敗、未讀取；已處理不等於已認列）；補助、自籌、未分攤、總執行、餘額；帳務截止日與五類勾稽筆數及金額、會計帳列另計、資金來源未核對數；社工、主管或會計待處理事項；兩份最新檔案的實際連結／下載檔。沒有會計帳時不回報零差異；只有發生問題時簡述原因、受影響範圍及下一步。不要列過多技術過程。僅處理必要資訊，個資、銀行帳號等不列入摘要，原始檔保留受限存取，不擴大共享、不外傳或提交真實資料至 GitHub。
+
+
+## G. 預算勻支與四層級警示（v0.3）
+1. 初始化同步讀計畫書、預算、編列說明、核定函及相關補助核銷規定；未明確允許即待人工確認，不依同大類推定。規則、群組、來源、限額、資金來源與核准程序存本方案設定。
+2. 年度／子案／勻支群組／預算項目四層級分列補助、自籌、合計及未分攤，依有效預算計算；群組平行檢視，不重複加總。各子案直接顯示群組、項目及逐筆交易。
+3. 可勻支額依已確認限制、調出可用額及累計使用額計算；群組餘額不等於可勻支額。待核准金額不列立即可用；不以自籌抵補助超支。
+4. 依勻支管理規則呈現八類多重警示，保留原額超出及有效額超出，年度總表彙整需處理事項、角色；進度提醒非違規。支出照實認列，不以警示改帳。
+5. 建議勻支不改預算；僅正式核准且生效的帶符號調整列入有效預算。調出入平衡、年度總額不變，保留調整ID、核准依據、日期及歷史。
+6. v0.2遷移先備份、保留原ID與人工確認、新規則預設待確認，逐項及年度核對遷移前後金額，不重新匯入。每次回報超支、規則與核准待處理事項及角色，避免技術細節。完整算法、例外及驗收見勻支管理規則與驗收案例。
